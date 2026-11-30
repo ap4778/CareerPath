@@ -3,7 +3,7 @@ services:
     name: careerpath
     runtime: node
     plan: free
-    buildCommand: npm install && npm --prefix backend install && npm run build
+    buildCommand: npm install --include=dev && npm --prefix backend install && npm run build
     startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     envVars:
