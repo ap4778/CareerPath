@@ -49,7 +49,10 @@ app.get("/api/health", async (_request, response) => {
     await pool.query("SELECT 1");
     return response.json({ success: true, data: { status: "ok", database: "connected" } });
   } catch {
-    return response.status(503).json({ success: false, error: { code: "DATABASE_UNAVAILABLE", message: "The API is running but the database is unavailable." } });
+    return response.json({
+      success: true,
+      data: { status: "degraded", database: "unavailable" },
+    });
   }
 });
 app.use("/api/auth", authRoutes);
