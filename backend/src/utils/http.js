@@ -16,8 +16,22 @@ export function sendData(response, data, status = 200) {
 }
 
 export function errorHandler(error, request, response, _next) {
+  if (error?.code === "ECONNREFUSED" || error?.code === "ENOTFOUND" || error?.code === "ETIMEDOUT"
+    || error?.code === "ER_ACCESS_DENIED_ERROR" || error?.code === "ER_BAD_DB_ERROR") {
+    console.error("Database unavailable:", error.code, error.message);
+    return response.status(503).json({
+      success: false,
+      error: {
+        code: "DATABASE_UNAVAILABLE",
+        message: "Database is not configured or unavailable.",
+      },
+    });
+  }
   if (error.type === "entity.too.large") {
     return response.status(413).json({ success: false, error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large." } });
+  }
+  if (error.type === "entity.parse.failed" || (error instanceof SyntaxError && error.status === 400 && "body" in error)) {
+    return response.status(400).json({ success: false, error: { code: "INVALID_JSON", message: "Request body must be valid JSON." } });
   }
   if (error.code === "ER_DUP_ENTRY") {
     return response.status(409).json({ success: false, error: { code: "DUPLICATE_ENTRY", message: "A record with that value already exists." } });
