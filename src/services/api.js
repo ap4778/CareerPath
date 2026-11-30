@@ -1,4 +1,9 @@
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+const apiBaseUrl = (configuredApiBaseUrl || (
+  typeof window !== "undefined" && window.location.hostname === "careerpath-olxt.onrender.com"
+    ? "https://careerpath-ywon.onrender.com/api"
+    : "/api"
+)).replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {
@@ -28,19 +33,30 @@ export async function api(path, options = {}) {
   } catch {
     throw new ApiError("Could not reach the API. Confirm that the Express server is running.", 0, "NETWORK_ERROR");
   }
+  if (response.status === 204) {
+    return {};
+  }
   const responseText = await response.text();
   let result;
   try {
     result = JSON.parse(responseText);
   } catch {
     const contentType = response.headers.get("content-type") || "";
+    const looksLikeHtml = contentType.includes("text/html") || /^\s*</.test(responseText);
     const isProxyFailure = response.status >= 500
       && (!responseText.trim() || !contentType.includes("application/json"));
     if (isProxyFailure) {
       throw new ApiError(
-        "The backend API is not running. Copy backend/.env.example to backend/.env, configure your JWT secret and MySQL connection, then run `npm run dev:full`.",
+        "The backend API is not reachable. Confirm the Express server is running and environment variables are configured.",
         response.status,
         "API_UNAVAILABLE",
+      );
+    }
+    if (looksLikeHtml) {
+      throw new ApiError(
+        `API request to ${path} returned an HTML page instead of JSON (HTTP ${response.status}). Verify VITE_API_BASE_URL and API routing.`,
+        response.status,
+        "INVALID_HTML_RESPONSE",
       );
     }
     throw new ApiError(`The API returned a non-JSON response (HTTP ${response.status}).`, response.status, "INVALID_RESPONSE");

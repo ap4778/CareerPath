@@ -4,13 +4,9 @@ import { fileURLToPath } from "node:url";
 
 dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.env") });
 
-const required = ["JWT_SECRET", "DB_HOST", "DB_NAME", "DB_USER"];
-
 export function ensureRuntimeEnv() {
-  const missing = required.filter((key) => !process.env[key]);
-  if (missing.length) {
-    throw new Error(`Missing backend environment configuration: ${missing.join(", ")}`);
-  }
+  const missing = ["JWT_SECRET"].filter((key) => !process.env[key]);
+  if (missing.length) throw new Error(`Missing backend environment configuration: ${missing.join(", ")}`);
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
     throw new Error("JWT_SECRET must be at least 32 characters.");
   }
@@ -19,7 +15,7 @@ export function ensureRuntimeEnv() {
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 4000),
-  frontendOrigin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
+  frontendOrigin: process.env.FRONTEND_ORIGIN || "http://localhost:5173,https://careerpath-olxt.onrender.com,https://careerpath-ywon.onrender.com",
   dbHost: process.env.DB_HOST,
   dbPort: Number(process.env.DB_PORT || 3306),
   dbName: process.env.DB_NAME,
