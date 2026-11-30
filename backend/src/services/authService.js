@@ -1,8 +1,20 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { pool, withTransaction } from "../config/database.js";
 import { HttpError } from "../utils/http.js";
+
+export async function logUserActivity(connectionOrPool, userId, activityType, title, details = null) {
+  try {
+    await connectionOrPool.execute(
+      "INSERT INTO user_activities (user_id, activity_type, title, details) VALUES (?, ?, ?, ?)",
+      [userId, activityType, title, details],
+    );
+  } catch {
+    // Activity logging should not block primary user operations if table is unavailable.
+  }
+}
 
 export async function registerUser({ name, email, password, education, qualifications, skills = [], interests = [] }) {
   const passwordHash = await bcrypt.hash(password, 12);
@@ -20,6 +32,7 @@ export async function registerUser({ name, email, password, education, qualifica
     );
     await replaceUserSkills(connection, userId, skills);
     await replaceUserInterests(connection, userId, interests);
+    await logUserActivity(connection, userId, "account_created", "Joined CareerPath", "Created student account");
     return { id: userId, name, email, role: "student" };
   });
 }
@@ -34,6 +47,61 @@ export async function authenticateUser(email, password) {
     throw new HttpError(401, "Email or password is incorrect.", "INVALID_CREDENTIALS");
   }
   return { id: user.id, name: user.full_name, email: user.email, role: user.role };
+}
+
+export async function requestPasswordReset(email) {
+  const [rows] = await pool.execute(
+    "SELECT id, is_active FROM users WHERE email = ? LIMIT 1",
+    [email],
+  );
+  const user = rows[0];
+  if (!user || !user.is_active) {
+    return {
+      requested: true,
+      message: "If an active account matches that email, a password reset code has been generated.",
+    };
+  }
+  const rawToken = crypto.randomBytes(4).toString("hex").toUpperCase();
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  await withTransaction(async (connection) => {
+    await connection.execute("DELETE FROM password_reset_tokens WHERE user_id = ? AND used_at IS NULL", [user.id]);
+    await connection.execute(
+      "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE))",
+      [user.id, tokenHash],
+    );
+  });
+  return {
+    requested: true,
+    message: "If an active account matches that email, a password reset code has been generated.",
+    expiresInMinutes: 15,
+    ...(env.nodeEnv !== "production" || process.env.ALLOW_DEMO_PASSWORD_RESET === "true"
+      ? { devResetCode: rawToken }
+      : {}),
+  };
+}
+
+export async function resetPasswordWithToken(email, token, newPassword) {
+  const tokenHash = crypto.createHash("sha256").update(String(token || "").trim().toUpperCase()).digest("hex");
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await withTransaction(async (connection) => {
+    const [rows] = await connection.execute(
+      `SELECT t.id AS token_id, u.id AS user_id
+       FROM password_reset_tokens t
+       JOIN users u ON u.id = t.user_id
+       WHERE u.email = ? AND u.is_active = TRUE
+         AND t.token_hash = ? AND t.used_at IS NULL AND t.expires_at > NOW()
+       LIMIT 1 FOR UPDATE`,
+      [email, tokenHash],
+    );
+    const match = rows[0];
+    if (!match) {
+      throw new HttpError(400, "Reset code is invalid or has expired.", "INVALID_RESET_TOKEN");
+    }
+    await connection.execute("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, match.user_id]);
+    await connection.execute("UPDATE password_reset_tokens SET used_at = NOW() WHERE id = ?", [match.token_id]);
+    await logUserActivity(connection, match.user_id, "password_reset", "Reset account password", "Password updated via reset flow");
+  });
+  return { passwordReset: true };
 }
 
 export function signSession(user) {
