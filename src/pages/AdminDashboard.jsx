@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 
-const emptyJob = { title: "", company: "", location: "", jobType: "Full-time", workMode: "Remote", salaryRange: "", description: "", skills: [], skillsInput: "", careerId: "", applicationDeadline: "", isDemo: false, isActive: true };
+const emptyJob = { title: "", company: "", location: "", jobType: "Full-time", workMode: "Remote", experienceLevel: "Entry", salaryRange: "", description: "", skills: [], skillsInput: "", careerId: "", applicationDeadline: "", isDemo: false, isActive: true };
 
 export default function AdminDashboard({ careers }) {
   const [statistics, setStatistics] = useState(null);
@@ -85,6 +85,7 @@ export default function AdminDashboard({ careers }) {
         location: job.location,
         jobType: job.type,
         workMode: job.workMode,
+        experienceLevel: job.experienceLevel || "Entry",
         salaryRange: job.salary === "Not provided" ? "" : job.salary,
         description: job.description,
         careerId: job.careerId || null,
@@ -106,6 +107,7 @@ export default function AdminDashboard({ careers }) {
       location: job.location,
       jobType: job.type,
       workMode: job.workMode,
+      experienceLevel: job.experienceLevel || "Entry",
       salaryRange: job.salary === "Not provided" ? "" : job.salary,
       description: job.description,
       skillsInput: job.skills.join(", "),
@@ -142,6 +144,7 @@ export default function AdminDashboard({ careers }) {
           <label className="field-label">Location<input required maxLength="180" value={jobForm.location} onChange={(event) => setJobForm({ ...jobForm, location: event.target.value })} /></label>
           <label className="field-label">Job type<select value={jobForm.jobType} onChange={(event) => setJobForm({ ...jobForm, jobType: event.target.value })}>{["Full-time", "Part-time", "Contract", "Internship", "Temporary"].map((item) => <option key={item}>{item}</option>)}</select></label>
           <label className="field-label">Work mode<select value={jobForm.workMode} onChange={(event) => setJobForm({ ...jobForm, workMode: event.target.value })}>{["On-site", "Hybrid", "Remote"].map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label className="field-label">Experience level<select value={jobForm.experienceLevel || "Entry"} onChange={(event) => setJobForm({ ...jobForm, experienceLevel: event.target.value })}>{["Entry", "Mid", "Senior"].map((item) => <option key={item}>{item}</option>)}</select></label>
           <label className="field-label">Salary range<input maxLength="100" value={jobForm.salaryRange} onChange={(event) => setJobForm({ ...jobForm, salaryRange: event.target.value })} /></label>
           <label className="field-label">Related career<select value={jobForm.careerId} onChange={(event) => setJobForm({ ...jobForm, careerId: event.target.value })}><option value="">No related career</option>{careers.map((career) => <option key={career.id} value={career.id}>{career.title}</option>)}</select></label>
           <label className="field-label">Application deadline<input type="date" value={jobForm.applicationDeadline} onChange={(event) => setJobForm({ ...jobForm, applicationDeadline: event.target.value })} /></label>
@@ -154,7 +157,7 @@ export default function AdminDashboard({ careers }) {
       </section>
       <section className="panel admin-section"><h2>Users</h2><div className="admin-table-wrap"><table className="tracker-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th></tr></thead><tbody>{users.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.email}</td><td><select value={item.role} aria-label={`Role for ${item.email}`} onChange={(event) => updateUser(item.id, { role: event.target.value })}><option value="student">Student</option><option value="admin">Admin</option></select></td><td><button className="text-button" onClick={() => updateUser(item.id, { isActive: !item.isActive })}>{item.isActive ? "Deactivate" : "Activate"}</button></td></tr>)}</tbody></table></div></section>
       <section className="panel admin-section"><h2>Job listings</h2><div className="admin-table-wrap"><table className="tracker-table"><thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>{jobs.map((job) => <tr key={job.id}><td>{job.title}</td><td>{job.company}</td><td>{job.location}</td><td>{job.isDemo ? "Demo" : "Listing"} · {job.isActive ? "Active" : "Inactive"}</td><td><button className="text-button" onClick={() => editJob(job)}>Edit</button> <button className="text-button" onClick={() => toggleJob(job)}>{job.isActive ? "Deactivate" : "Activate"}</button>{job.isActive && <> <button className="text-button" onClick={() => deleteJob(job)}>Delete</button></>}</td></tr>)}</tbody></table></div></section>
-      <section className="panel admin-section"><h2>Applications</h2><div className="admin-table-wrap"><table className="tracker-table"><thead><tr><th>Applicant</th><th>Role</th><th>Company</th><th>Status</th></tr></thead><tbody>{applications.map((item) => <tr key={item.id}><td>{item.applicant}<br /><small>{item.email}</small></td><td>{item.title}</td><td>{item.company}</td><td><select value={item.status} onChange={(event) => updateApplication(item.id, event.target.value)}>{["Applied", "Under Review", "Shortlisted", "Rejected", "Selected"].map((status) => <option key={status}>{status}</option>)}</select></td></tr>)}</tbody></table></div></section>
+      <section className="panel admin-section"><h2>Applications</h2><div className="admin-table-wrap"><table className="tracker-table"><thead><tr><th>Applicant</th><th>Role</th><th>Company</th><th>Status</th></tr></thead><tbody>{applications.map((item) => <tr key={item.id}><td>{item.applicant}<br /><small>{item.email}</small></td><td>{item.title}</td><td>{item.company}</td><td><select value={item.status} onChange={(event) => updateApplication(item.id, event.target.value)}>{["Applied", "Under Review", "Shortlisted", "Interview", "Rejected", "Selected"].map((status) => <option key={status}>{status}</option>)}</select></td></tr>)}</tbody></table></div></section>
       <section className="panel admin-section"><h2>Popular career recommendations</h2>{!statistics?.popularCareers.length ? <p>No assessment data yet.</p> : <ol>{statistics.popularCareers.map((career) => <li key={career.id}>{career.title}: {career.recommendations}</li>)}</ol>}</section>
     </div>
   );

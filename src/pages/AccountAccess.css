@@ -148,6 +148,27 @@
   font-weight: 600;
 }
 
+.account-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.forgot-password-link {
+  padding: 0;
+  color: var(--account-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
 .account-input-wrap {
   display: flex;
   align-items: center;

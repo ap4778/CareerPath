@@ -2,7 +2,7 @@
 
 CareerPath is a career-planning and job-search web application. It brings career recommendations, job listings, application tracking, a resume builder, and learning plans together in one account.
 
-The frontend is built with React and Vite. An Express API handles authentication and application data, with MySQL for persistence.
+The frontend is built with React and Vite. A Python Flask API handles authentication and application data, with MySQL for persistence.
 
 > **Demo data:** The seeded job listings are fictional examples for demonstration and are not live job opportunities. Career recommendations use a deterministic, rule-based assessment—not an AI model.
 
@@ -21,7 +21,8 @@ The interface uses a responsive layout, warm neutral surfaces, and a restrained 
 
 ## Requirements
 
-- Node.js 20 or newer and npm
+- Python 3.11 or newer
+- Node.js 20 or newer and npm (frontend build and development only)
 - MySQL 8.0 or newer
 
 By default, Vite runs on port `5173` and the API runs on port `4000`.
@@ -34,7 +35,7 @@ Run commands from the project root in PowerShell.
 
 ```powershell
 npm install
-npm --prefix backend install
+pip install -r requirements.txt
 ```
 
 ### 2. Configure environment variables
@@ -46,23 +47,17 @@ Copy-Item .env.example .env
 Copy-Item backend\.env.example backend\.env
 ```
 
-Edit `backend\.env` with your local MySQL connection settings. Set `DB_PASSWORD` to the password for the MySQL account you use. Set `JWT_SECRET` to a unique random value of at least 32 characters; generate one with:
+Edit `backend\.env` with your local MySQL connection settings. Set `DB_PASSWORD` to the password for the MySQL account you use. Set `JWT_SECRET` to a unique random value of at least 32 characters; generate one with Python:
 
 ```powershell
-node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
 The root `.env` is optional when using Vite's `/api` proxy. Keep environment files and secrets out of source control; never put server secrets in `VITE_*` variables.
 
-### 3. Create and seed the database
+### 3. Configure the database
 
-The seed script reads `backend\.env`, creates the `career_guidance_db` database and schema if needed, and inserts the career, skill, roadmap, and fictional demo-job data:
-
-```powershell
-npm --prefix backend run db:seed
-```
-
-The schema and seed operations are designed to be rerun. The configured MySQL account needs permission to create the database and tables.
+The configured MySQL database must already exist and contain the tables expected by the API. This repository no longer includes the SQL schema or demo-data seed file. The existing local `career_guidance_db` remains initialized.
 
 ### 4. Start the application
 
@@ -78,7 +73,7 @@ You can also run each service in a separate terminal:
 
 ```powershell
 npm run dev
-npm --prefix backend run dev
+python -m flask --app backend.app run --debug --port 4000
 ```
 
 The API can start while MySQL is unavailable, but database-backed features require a working MySQL connection.
@@ -89,6 +84,7 @@ The API can start while MySQL is unavailable, but database-backed features requi
 
 | Variable | Purpose |
 |---|---|
+| `APP_ENV` | Use `production` for deployed API behavior |
 | `PORT` | API port; defaults to `4000` |
 | `FRONTEND_ORIGIN` | Exact frontend origin allowed by CORS |
 | `JWT_SECRET` | Unique secret, at least 32 characters |
@@ -109,7 +105,7 @@ The API can start while MySQL is unavailable, but database-backed features requi
 Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 12 characters in `backend\.env`, then run:
 
 ```powershell
-npm --prefix backend run db:create-admin
+python -m backend.create_admin
 ```
 
 The script creates or promotes the configured account and stores its password as a bcrypt hash. Public registration only creates student accounts. Replace all example credentials before use.
@@ -165,10 +161,10 @@ Job search supports `q`, `title`, `skill`, `location`, `category`, `jobType`, `w
 
 ## Tests and production build
 
-Run the backend unit tests and build the frontend:
+Run the backend tests and build the frontend:
 
 ```powershell
-npm --prefix backend test
+python -m unittest discover -s backend\test
 npm run build
 ```
 
@@ -176,11 +172,11 @@ The current automated tests cover the career scoring logic and do not require da
 
 ## Deployment notes
 
-1. Provision MySQL 8 or newer and set the backend `DB_*` variables.
-2. Set a unique production `JWT_SECRET`, `NODE_ENV=production`, `COOKIE_SECURE=true`, and the exact production `FRONTEND_ORIGIN`.
-3. Run `npm --prefix backend run db:seed` against the production database and provision the administrator securely.
-4. Build the frontend with `npm run build`. Configure `VITE_API_BASE_URL` for the deployed API or reverse-proxy `/api` to Express.
-5. Serve the API over HTTPS, run it under a process manager, and expose `/api/health` as the health check.
+1. Provision MySQL 8 or newer and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the Render service's environment settings. Use the database provider's reachable host (not `localhost` or `127.0.0.1`) and its actual username and password; Render's `sync: false` entries in `render.yaml` must be filled in for the deployed service. A local `backend\.env` does not configure Render.
+2. Set a unique production `JWT_SECRET`, `APP_ENV=production`, `COOKIE_SECURE=true`, and the exact production `FRONTEND_ORIGIN`.
+3. Use a pre-provisioned database containing the tables expected by the API, then provision the administrator securely.
+4. Build the frontend with `npm run build`. The deployed Python API serves the built frontend and handles `/api` requests.
+5. Serve the API over HTTPS under Gunicorn and expose `/api/health` as the health check.
 
 Do not commit environment files, expose database ports unnecessarily, or use wildcard CORS origins with credentialed cookies.
 
@@ -196,11 +192,9 @@ src/
   styles/           Shared design tokens and base styles
   utils/            Matching and formatting helpers
 backend/
-  schema.sql        MySQL schema and demo seed data
-  src/config/       Environment and database setup
-  src/routes/       REST endpoints
-  src/services/     Database and career logic
-  src/middleware/   Authentication, authorization, and validation
-  src/scripts/      Database seeding and admin provisioning
+  app.py           Flask API routes, authentication, and application logic
+  db.py            MySQL connection pool and transaction helpers
+  requirements.txt Python backend dependencies
+  create_admin.py   Administrator provisioning
   test/             Backend unit tests
 ```

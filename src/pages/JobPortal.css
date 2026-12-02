@@ -213,12 +213,57 @@
 }
 
 .status-select {
-  padding: 0;
-  color: var(--muted);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  min-height: 30px;
+  padding: 4px 8px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
   font-size: 12px;
+}
+
+.application-history-modal {
+  display: grid;
+  gap: 14px;
+}
+
+.history-update-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+}
+
+.history-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.history-timeline li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.history-timeline strong {
+  font-size: 13px;
+}
+
+.history-timeline p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.history-timeline small {
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .status-applied,

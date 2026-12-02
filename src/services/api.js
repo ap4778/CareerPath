@@ -31,7 +31,7 @@ export async function api(path, options = {}) {
       credentials: "include",
     });
   } catch {
-    throw new ApiError("Could not reach the API. Confirm that the Express server is running.", 0, "NETWORK_ERROR");
+    throw new ApiError("Could not reach the API. Confirm that the Python backend is running.", 0, "NETWORK_ERROR");
   }
   if (response.status === 204) {
     return {};
@@ -47,7 +47,7 @@ export async function api(path, options = {}) {
       && (!responseText.trim() || !contentType.includes("application/json"));
     if (isProxyFailure) {
       throw new ApiError(
-        "The backend API is not reachable. Confirm the Express server is running and environment variables are configured.",
+        "The backend API is not reachable. Confirm the Python server is running and environment variables are configured.",
         response.status,
         "API_UNAVAILABLE",
       );

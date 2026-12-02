@@ -1,13 +1,13 @@
 services:
   - type: web
     name: careerpath
-    runtime: node
+    runtime: python
     plan: free
-    buildCommand: npm install --include=dev && npm --prefix backend install && npm run build
-    startCommand: npm --prefix backend start
+    buildCommand: npm install --include=dev && npm run build && pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT backend.app:app
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
+      - key: APP_ENV
         value: production
       - key: JWT_SECRET
         generateValue: true

@@ -9,7 +9,7 @@ export default function JobCard({ job, match, saved, onSave, onDetails }) {
       <div className="job-card-main">
         <div className="job-title-row"><div><h3>{job.title}</h3><p className="job-company">{job.company}</p></div>{match > 0 && <span className="match-text">{match}% match</span>}</div>
         <p className="job-description">{job.description}</p>
-        <div className="job-meta"><span>{job.location}</span><span>{job.type}</span><strong>{job.salary}</strong></div>
+        <div className="job-meta"><span>{job.location}</span><span>{job.type}</span>{job.experienceLevel && <span>{job.experienceLevel}</span>}<strong>{job.salary}</strong></div>
         {job.skills?.length > 0 && <p className="job-skills-text">{job.skills.slice(0, 4).join(", ")}</p>}
         <span className="job-posted">{formatRelativeDate(job.posted)}</span>
       </div>

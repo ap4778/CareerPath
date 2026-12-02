@@ -19,14 +19,50 @@
 		{
 			"label": "Run CareerPath API",
 			"type": "shell",
-			"command": "npm",
-			"args": [
-				"--prefix",
-				"backend",
-				"run",
-				"dev"
-			],
+			"command": "python -m flask --app backend.app run --debug --port 4000",
 			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start React project",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start full React project",
+			"type": "shell",
+			"command": "npm run dev:full",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect backend setup",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"Get-ChildItem -Force; Get-ChildItem -Recurse -File -Include package.json,.env.example | Select-Object -ExpandProperty FullName\" ",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Read backend configuration",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"Write-Output 'ROOT PACKAGE'; Get-Content -Raw .\\package.json; Write-Output 'PYTHON REQUIREMENTS'; Get-Content -Raw .\\backend\\requirements.txt; Write-Output 'ENV EXAMPLE'; Get-Content -Raw .\\backend\\.env.example; Write-Output 'BACKEND FILES'; Get-ChildItem .\\backend -File | Select-Object Name\" ",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Diagnose API configuration",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"$envText=Get-Content .\\backend\\.env; $envText | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { $k=$matches[1]; $v=$matches[2]; if ($k -match 'PASSWORD|SECRET|CA') { Write-Output ($k + '=***' + ($(if ([string]::IsNullOrWhiteSpace($v)) {' EMPTY'} else {' SET'}))) } else { Write-Output ($k + '=' + $v) } } }; Write-Output 'PYTHON APP'; Get-Content .\\backend\\app.py -TotalCount 20; Write-Output 'DATABASE MODULE'; Get-Content .\\backend\\db.py\" ",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect environment file",
+			"type": "shell",
+			"command": "Get-Content .\\backend\\.env",
+			"isBackground": false,
 			"problemMatcher": []
 		}
 	]

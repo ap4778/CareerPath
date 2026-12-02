@@ -1,9 +1,23 @@
 .settings-panel { padding: 22px; margin-bottom: 20px; }
-.settings-panel > .section-heading { margin-bottom: 18px; }
-.settings-panel .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
-.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.settings-panel > .section-heading { margin-bottom: 18px; flex-wrap: wrap; }
+.settings-panel .section-heading h2 { display: flex; align-items: center; gap: 8px; }
+.settings-panel .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: 1; }
 .settings-grid .field-label input, .settings-grid .field-label select, .settings-grid .field-label textarea, .password-change-form input { width: 100%; min-height: 38px; padding: 8px 10px; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: 13px; }
 .settings-wide { grid-column: 1 / -1; }
 .password-change-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 780px; }
 .password-change-form .button { justify-self: start; }
-@media (max-width: 620px) { .settings-grid, .password-change-form { grid-template-columns: 1fr; } .settings-wide { grid-column: auto; } }
+
+.avatar-upload-row { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.profile-avatar-preview { display: grid; place-items: center; width: 72px; height: 72px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; border: 1px solid var(--line); background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 700; }
+.profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.avatar-upload-actions small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.upload-label { cursor: pointer; }
+
+.settings-empty { margin: 0; color: var(--muted); font-size: 13px; }
+.profile-entries-list { display: grid; gap: 14px; }
+.profile-entry-card { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--canvas); }
+.resume-sync-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 620px) { .settings-grid, .password-change-form { grid-template-columns: 1fr; } .settings-wide { grid-column: auto; } .avatar-upload-row { flex-direction: column; align-items: flex-start; } }
